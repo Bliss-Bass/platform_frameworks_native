@@ -20,6 +20,7 @@
 
 #include <ftl/Flags.h>
 #include <algorithm>
+#include <cutils/properties.h>
 
 #include "CursorInputMapper.h"
 #include "ExternalStylusInputMapper.h"
@@ -251,7 +252,15 @@ void InputDevice::configure(nsecs_t when, const InputReaderConfiguration* config
         }
     });
 
-    mIsExternal = false;
+    // Allow overriding focused display prop
+    char mSetFocusedDisplayPropToo[PROPERTY_VALUE_MAX] = {0};
+    property_get("ro.boot.force.disable_external_display_focus", mSetFocusedDisplayPropToo, "0");
+    if (strcmp(mSetFocusedDisplayPropToo, "1") == 0) {
+        mIsExternal = false;
+    } else {
+        mIsExternal = mClasses.test(InputDeviceClass::EXTERNAL);
+    }
+    
     mHasMic = mClasses.test(InputDeviceClass::MIC);
 
     if (!isIgnored()) {
