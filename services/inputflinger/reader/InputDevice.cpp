@@ -251,7 +251,7 @@ void InputDevice::configure(nsecs_t when, const InputReaderConfiguration* config
         }
     });
 
-    mIsExternal = mClasses.test(InputDeviceClass::EXTERNAL);
+    mIsExternal = false;
     mHasMic = mClasses.test(InputDeviceClass::MIC);
 
     if (!isIgnored()) {
