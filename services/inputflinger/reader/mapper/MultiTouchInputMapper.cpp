@@ -368,20 +368,63 @@ void MultiTouchInputMapper::configureRawPointerAxes() {
     getAbsoluteAxisInfo(ABS_MT_TRACKING_ID, &mRawPointerAxes.trackingId);
     getAbsoluteAxisInfo(ABS_MT_SLOT, &mRawPointerAxes.slot);
 
-    switch (property_get_int32("ro.boot.hwrotation", 0)) {
-    case 90:
-        mRawPointerAxes.hwrotation = DISPLAY_ORIENTATION_90;
-        break;
-    case 180:
-        mRawPointerAxes.hwrotation = DISPLAY_ORIENTATION_180;
-        break;
-    case 270:
-        mRawPointerAxes.hwrotation = DISPLAY_ORIENTATION_270;
-        break;
-    default:
-        mRawPointerAxes.hwrotation = DISPLAY_ORIENTATION_0;
-        break;
+    bool isExternalDisplay = getDeviceContext().isExternal();
+
+    char mOnlyRotatePrimaryTouch[PROPERTY_VALUE_MAX] = {0};
+    property_get("ro.boot.only_rotate_primary_touch", mOnlyRotatePrimaryTouch, "false");
+    char mOnlyRotateSecondaryTouch[PROPERTY_VALUE_MAX] = {0};
+    property_get("ro.boot.only_rotate_secondary_touch", mOnlyRotateSecondaryTouch, "false");
+    if (strcmp(mOnlyRotatePrimaryTouch, "true") == 0) {
+        if (!isExternalDisplay) {
+            switch (property_get_int32("ro.boot.hwrotation", 0)) {
+            case 90:
+                mRawPointerAxes.hwrotation = DISPLAY_ORIENTATION_90;
+                break;
+            case 180:
+                mRawPointerAxes.hwrotation = DISPLAY_ORIENTATION_180;
+                break;
+            case 270:
+                mRawPointerAxes.hwrotation = DISPLAY_ORIENTATION_270;
+                break;
+            default:
+                mRawPointerAxes.hwrotation = DISPLAY_ORIENTATION_0;
+                break;
+            }
+        }
+    } else if (strcmp(mOnlyRotateSecondaryTouch, "true") == 0) {
+        if (isExternalDisplay) {
+            switch (property_get_int32("ro.boot.hwrotation", 0)) {
+            case 90:
+                mRawPointerAxes.hwrotation = DISPLAY_ORIENTATION_90;
+                break;
+            case 180:
+                mRawPointerAxes.hwrotation = DISPLAY_ORIENTATION_180;
+                break;
+            case 270:
+                mRawPointerAxes.hwrotation = DISPLAY_ORIENTATION_270;
+                break;
+            default:
+                mRawPointerAxes.hwrotation = DISPLAY_ORIENTATION_0;
+                break;
+            }
+        }
+    } else {
+        switch (property_get_int32("ro.boot.hwrotation", 0)) {
+        case 90:
+            mRawPointerAxes.hwrotation = DISPLAY_ORIENTATION_90;
+            break;
+        case 180:
+            mRawPointerAxes.hwrotation = DISPLAY_ORIENTATION_180;
+            break;
+        case 270:
+            mRawPointerAxes.hwrotation = DISPLAY_ORIENTATION_270;
+            break;
+        default:
+            mRawPointerAxes.hwrotation = DISPLAY_ORIENTATION_0;
+            break;
+        }
     }
+
 
     if (mRawPointerAxes.trackingId.valid && mRawPointerAxes.slot.valid &&
         mRawPointerAxes.slot.minValue == 0 && mRawPointerAxes.slot.maxValue > 0) {
