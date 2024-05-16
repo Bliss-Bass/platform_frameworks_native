@@ -308,7 +308,10 @@ void InputDevice::configure(nsecs_t when, const InputReaderConfiguration* config
                 const std::unordered_map<std::string, uint8_t>& ports = config->portAssociations;
                 const auto& displayPort = ports.find(inputPort);
                 if (displayPort != ports.end()) {
-                    mAssociatedDisplayPort = std::make_optional(displayPort->second);
+                    if (displayPort->second == 0)
+                        mIsExternal = false;
+                    else
+                        mAssociatedDisplayPort = std::make_optional(displayPort->second);
                 }
             }
             const std::string& inputDeviceName = mIdentifier.name;
