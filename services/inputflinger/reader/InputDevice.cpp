@@ -267,7 +267,7 @@ void InputDevice::configure(nsecs_t when, const InputReaderConfiguration* config
     char mIgnoreExternalInput[PROPERTY_VALUE_MAX] = {0};
     property_get("ro.boot.force.ignore_external_input", mIgnoreExternalInput, "0");
 
-    if (!isIgnored() || !((strcmp(mIgnoreExternalInput, "1") == 0) && (mIsExternal == true))) {
+    if (!isIgnored()) {
         if (!changes) { // first time only
             mConfiguration.clear();
             for_each_subdevice([this](InputDeviceContext& context) {
@@ -355,6 +355,10 @@ void InputDevice::configure(nsecs_t when, const InputReaderConfiguration* config
                     ALOGW("Input device %s should be associated with display %s but the "
                           "corresponding viewport cannot be found",
                           inputDeviceName.c_str(), mAssociatedDisplayUniqueId->c_str());
+                    enabled = false;
+                }
+            } else if (strcmp(mIgnoreExternalInput, "1") == 0) {
+                if (mIsExternal) {
                     enabled = false;
                 }
             }
