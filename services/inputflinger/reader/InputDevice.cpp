@@ -263,7 +263,11 @@ void InputDevice::configure(nsecs_t when, const InputReaderConfiguration* config
     
     mHasMic = mClasses.test(InputDeviceClass::MIC);
 
-    if (!isIgnored()) {
+    // Allow blocking external device inpt
+    char mIgnoreExternalInput[PROPERTY_VALUE_MAX] = {0};
+    property_get("ro.boot.force.ignore_external_input", mIgnoreExternalInput, "0");
+
+    if (!isIgnored() && ((strcmp(mIgnoreExternalInput, "1") == 0) && mIsExternal)) {
         if (!changes) { // first time only
             mConfiguration.clear();
             for_each_subdevice([this](InputDeviceContext& context) {
