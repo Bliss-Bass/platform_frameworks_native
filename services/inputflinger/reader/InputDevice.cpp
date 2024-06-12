@@ -267,6 +267,10 @@ void InputDevice::configure(nsecs_t when, const InputReaderConfiguration* config
     char mIgnoreExternalInput[PROPERTY_VALUE_MAX] = {0};
     property_get("ro.boot.force.ignore_external_input", mIgnoreExternalInput, "0");
 
+    // Allow blocking external touch input
+    char mIgnoreExternalTouch[PROPERTY_VALUE_MAX] = {0};
+    property_get("ro.boot.force.ignore_external_touch", mIgnoreExternalTouch, "0");
+
     if (!isIgnored()) {
         if (!changes) { // first time only
             mConfiguration.clear();
@@ -360,6 +364,12 @@ void InputDevice::configure(nsecs_t when, const InputReaderConfiguration* config
             } else if (strcmp(mIgnoreExternalInput, "1") == 0) {
                 if (mIsExternal) {
                     enabled = false;
+                }
+            } else if (strcmp(mIgnoreExternalTouch, "1") == 0) {
+                if (mIsExternal) {
+                    if ((mClasses.test(InputDeviceClass::TOUCH)) || (mClasses.test(InputDeviceClass::TOUCH_MT))) {
+                        enabled = false;
+                    }
                 }
             }
 
